@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soko 101 — The Kenyan stock market, explained</title>
+<meta name="description" content="Every NSE stock, plain-English signals and beginner lessons. Free market data from the Nairobi Securities Exchange, refreshed every 15 minutes.">
+<meta property="og:title" content="Soko 101 — The Kenyan stock market, explained">
+<meta property="og:description" content="Every NSE stock, plain-English signals and beginner lessons. Educational, not financial advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+</head>
+<body>
+
+<!-- ticker tape -->
+<div class="tape" id="tape" aria-hidden="true"><div class="tape-track" id="tapeTrack"></div></div>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="wordmark">
+      <h1>SOKO<span class="wordmark-101">101</span></h1>
+      <p class="tagline">The Kenyan stock market, explained. <em>Jifunze soko — bila kubahatisha.</em></p>
+    </div>
+    <div class="masthead-right">
+      <div class="stamp" id="statusStamp"><span class="dot"></span><span id="statusText">…</span></div>
+      <div class="asof" id="asOf">loading exchange data…</div>
+    </div>
+  </div>
+  <nav class="nav wrap" aria-label="Sections">
+    <a href="#today">Today</a>
+    <a href="#signals">Signals</a>
+    <a href="#board">Full board</a>
+    <a href="#learn">Learn</a>
+    <a href="#resources">Resources</a>
+    <button class="brief-btn" id="copyBrief" title="Copy a text summary of today's market">⧉ Copy today's brief</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ TODAY ============ -->
+<section id="today" class="wrap">
+  <p class="kicker">Today’s market</p>
+  <h2 class="section-title">Nairobi, in plain English</h2>
+
+  <div class="index-row" id="indexRow"><!-- index cards --></div>
+
+  <div class="pulse-grid">
+    <div class="panel summary-panel">
+      <p class="drop" id="summaryText">Reading the exchange feed…</p>
+      <div class="breadth" id="breadth" aria-hidden="true"></div>
+    </div>
+    <div class="panel movers-panel">
+      <div class="movers-col">
+        <h3 class="up">▲ Big risers</h3>
+        <ol id="gainers"></ol>
+      </div>
+      <div class="movers-col">
+        <h3 class="down">▼ Big fallers</h3>
+        <ol id="losers"></ol>
+      </div>
+      <div class="movers-col">
+        <h3 class="gold">● Where money moved</h3>
+        <ol id="money"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIGNALS ============ -->
+<section id="signals" class="wrap">
+  <p class="kicker">Signals lab</p>
+  <h2 class="section-title">What the board is telling you <span class="title-note">— and what it means</span></h2>
+  <p class="section-sub">Every signal below is computed live from the exchange feed. Open any card’s <strong>“Why this matters”</strong> for the beginner lesson behind it.</p>
+  <div class="signals-grid" id="signalsGrid"></div>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section id="board" class="wrap">
+  <p class="kicker">The full board</p>
+  <h2 class="section-title">Every listed security <span class="title-note">— <span id="boardCount"></span></span></h2>
+  <div class="board-controls">
+    <input type="search" id="boardSearch" placeholder="Search company or ticker… (try ‘Safaricom’)" autocomplete="off">
+    <select id="sectorFilter" aria-label="Filter by sector"></select>
+    <label class="wl-toggle"><input type="checkbox" id="watchOnly"> ★ Watchlist only</label>
+  </div>
+  <div class="table-scroll panel">
+    <table id="boardTable">
+      <thead>
+        <tr>
+          <th data-sort="ticker" class="sortable">Ticker</th>
+          <th class="hide-sm">Company</th>
+          <th data-sort="sector" class="sortable hide-md">Sector</th>
+          <th data-sort="price" class="sortable num">Price</th>
+          <th data-sort="chg_pct" class="sortable num">Chg %</th>
+          <th data-sort="vol" class="sortable num hide-md">Volume</th>
+          <th data-sort="turnover" class="sortable num hide-sm">Turnover</th>
+          <th class="hide-lg">Liquidity</th>
+          <th aria-label="watchlist">★</th>
+        </tr>
+      </thead>
+      <tbody id="boardBody"></tbody>
+    </table>
+  </div>
+  <p class="table-hint">Tap any row for the company card. Liquidity = how easy it is to buy/sell without moving the price.</p>
+</section>
+
+<!-- ============ LEARN ============ -->
+<section id="learn" class="wrap">
+  <p class="kicker">Learn</p>
+  <h2 class="section-title">Start here — zero to shareholder</h2>
+
+  <div class="learn-grid">
+    <div class="panel lesson">
+      <h3>How to buy your first NSE share</h3>
+      <ol class="steps">
+        <li><strong>Get your papers ready:</strong> national ID and KRA PIN.</li>
+        <li><strong>Open a CDS account</strong> — the Central Depository (CDSC) is where your shares legally live. Open one through any CMA-licensed broker, or via apps like Ziidi Trader (inside M-PESA), Hisa or Dosikaa, where you can start with as little as one share.</li>
+        <li><strong>Fund it</strong> with M-PESA or bank transfer.</li>
+        <li><strong>Place a buy order</strong> during market hours (weekdays, 09:00–15:00 EAT). Use a <em>limit price</em> — you name the most you’ll pay — instead of a market order.</li>
+        <li><strong>Wait for settlement.</strong> Ownership transfers a few business days after the trade (the CDSC settlement cycle); then the shares sit in your name.</li>
+        <li><strong>Keep learning.</strong> Watch how your picks move here before adding money.</li>
+      </ol>
+    </div>
+
+    <div class="panel lesson">
+      <h3>Fees &amp; taxes you’ll meet <span class="title-note">(verify current rates)</span></h3>
+      <ul class="facts">
+        <li><strong>≈2% all-in per trade</strong> — brokerage plus NSE, CMA and CDSC levies. Small trades feel this most: buying KES 500 of shares costs proportionally the same as buying KES 500,000.</li>
+        <li><strong>Dividends:</strong> 5% withholding tax for residents — deducted automatically.</li>
+        <li><strong>Capital gains:</strong> profit on shares you sell is taxed (currently 15% — confirm with KRA or your broker).</li>
+        <li><strong>Holding is free:</strong> no tax while the price rises and you don’t sell.</li>
+      </ul>
+    </div>
+
+    <div class="panel lesson">
+      <h3>Seven golden rules for beginners</h3>
+      <ol class="steps">
+        <li><strong>Liquidity first.</strong> If only a few hundred shares trade a day, you may not get out when you want to. Always check the Volume column here.</li>
+        <li><strong>A low share price ≠ a cheap company.</strong> A KES 0.98 stock can be expensive; a KES 470 one can be reasonable. Price per share says almost nothing on its own.</li>
+        <li><strong>Fees eat small trades.</strong> Frequent tiny buys lose ~2% every round trip. Buy less often, in bigger chunks.</li>
+        <li><strong>Don’t chase spikes.</strong> A +10% day on 300 traded shares (see the Signals lab) can reverse just as fast.</li>
+        <li><strong>Think in years.</strong> The NSE’s steady names pay dividends; compounding needs time, not adrenaline.</li>
+        <li><strong>Use licensed brokers only.</strong> Check the CMA’s list. Anyone promising “guaranteed returns” is running a scam.</li>
+        <li><strong>Spread across sectors</strong> — or let an ETF hold the basket for you.</li>
+      </ol>
+    </div>
+
+    <div class="panel lesson glossary">
+      <h3>Glossary — the words this page uses</h3>
+      <details><summary>Volume &amp; turnover</summary><p><strong>Volume</strong> = how many shares changed hands today. <strong>Turnover</strong> = their value in KES. Together they tell you whether a price move is real conviction or one person’s trade.</p></details>
+      <details><summary>Liquidity</summary><p>How easily you can buy or sell without moving the price. Safaricom = very liquid (millions of shares daily). Kurwitu = frozen (often zero trades for weeks).</p></details>
+      <details><summary>Indices: NASI, NSE 20, NSE 25</summary><p>A single number summarising many stocks. <strong>NASI</strong> (All-Share) covers the whole market; <strong>NSE 20</strong> tracks the 20 biggest, most-traded companies; <strong>NSE 25</strong> tracks 25 large caps. When news says “the market rose”, they usually mean the NASI.</p></details>
+      <details><summary>Market capitalisation</summary><p>Price × number of shares = what the whole company is worth on the market. Safaricom alone is roughly a third of the entire NSE.</p></details>
+      <details><summary>Dividend &amp; yield</summary><p>A dividend is cash the company pays you for holding its shares. Yield = dividend ÷ price, as a % — the “rent” your money earns. Banks and BAT are the NSE’s classic payers.</p></details>
+      <details><summary>P/E ratio</summary><p>Price ÷ earnings per share: roughly, how many years of current profit you pay for. Low can mean cheap — or a market that expects trouble.</p></details>
+      <details><summary>ETF</summary><p>Exchange-Traded Fund: a basket you buy like one stock. GLD tracks gold; SMWF tracks ~1,500 of the world’s biggest companies; WSAB tracks African banks.</p></details>
+      <details><summary>REIT</summary><p>Real Estate Investment Trust: a fund that owns property (malls, offices, factories) and pays out the rent. Kenya’s are small and thinly traded — check volume before buying.</p></details>
+      <details><summary>GDR</summary><p>Global Depository Receipt: a certificate on the NSE standing for shares of a foreign company. DNTE = Nigeria’s Dangote Refinery, traded here in shillings.</p></details>
+      <details><summary>IPO</summary><p>Initial Public Offering — a company’s first sale of shares to the public. New listings (watch the ★NEW badges) often swing wildly before settling.</p></details>
+      <details><summary>Bull &amp; bear</summary><p>Bull market = prices broadly rising, confidence high. Bear market = broadly falling. Kenya has had long stretches of both.</p></details>
+      <details><summary>Suspended / no price data</summary><p>Trading in a stock can be halted (e.g. a company in administration like ARM Cement, or one absorbed by another like National Bank → KCB). Rows with “—” here aren’t buyable.</p></details>
+      <details><summary>Penny stock</summary><p>Shares priced below ~KES 1 (Uchumi, Eveready, Home Afrika). Not automatically bad — but small absolute moves are big percentages, and many are struggling companies.</p></details>
+      <details><summary>Spread</summary><p>The gap between what buyers offer and sellers ask. Thin stocks have wide spreads — you lose money instantly crossing one.</p></details>
+      <details><summary>CDS account, CDSC, CMA</summary><p><strong>CDSC</strong> (Central Depository &amp; Settlement Corp) holds all NSE shares electronically — your “CDS account” is your share wallet. <strong>CMA</strong> (Capital Markets Authority) regulates everything and licenses brokers.</p></details>
+      <details><summary>Segments: AIMS &amp; GEMS</summary><p>NSE boards for smaller companies — AIMS (agribusiness) and GEMS (growth enterprises). Cheaper to list on, so companies are smaller and shares trade less.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section id="resources" class="wrap">
+  <p class="kicker">Resources</p>
+  <h2 class="section-title">Go deeper</h2>
+  <div class="resource-grid">
+    <a class="panel resource" href="https://www.nse.co.ke" target="_blank" rel="noopener"><h4>Nairobi Securities Exchange ↗</h4><p>The official exchange: prices, corporate actions, dividends and announcements.</p></a>
+    <a class="panel resource" href="https://lms.nse.co.ke" target="_blank" rel="noopener"><h4>NSE Digital Academy ↗</h4><p>Free online courses from the exchange itself — investing basics in the Kenyan context.</p></a>
+    <a class="panel resource" href="https://www.cma.or.ke" target="_blank" rel="noopener"><h4>Capital Markets Authority ↗</h4><p>The regulator. Check licensed brokers and investment advisers here before sending anyone money.</p></a>
+    <a class="panel resource" href="https://www.cdsc.co.ke" target="_blank" rel="noopener"><h4>CDSC Kenya ↗</h4><p>The share registry: how CDS accounts, settlement and ownership actually work.</p></a>
+    <a class="panel resource" href="https://www.mansamarkets.com/kenya" target="_blank" rel="noopener"><h4>Mansa Markets — Kenya ↗</h4><p>Guides, dividend calendar, broker directory and per-stock pages for the NSE.</p></a>
+    <a class="panel resource" href="https://kenyastocks.co.ke/stocks" target="_blank" rel="noopener"><h4>KenyaStocks ↗</h4><p>Clean per-stock pages with dividends and price history.</p></a>
+    <a class="panel resource" href="https://kenyanwallstreet.com" target="_blank" rel="noopener"><h4>Kenyan Wall Street ↗</h4><p>Market news, IPOs and deals coverage across East Africa.</p></a>
+    <a class="panel resource" href="https://www.businessdailyafrica.com/bd/markets" target="_blank" rel="noopener"><h4>Business Daily — Markets ↗</h4><p>Kenya’s daily business paper; the NSE column explains moves in context.</p></a>
+    <a class="panel resource" href="https://live.mystocks.co.ke" target="_blank" rel="noopener"><h4>myStocks ↗</h4><p>Real-time quotes and charts (paid tiers) if you outgrow free feeds.</p></a>
+    <a class="panel resource" href="https://stocks.or.ke" target="_blank" rel="noopener"><h4>stocks.or.ke ↗</h4><p>Another simple NSE data hub — useful for cross-checking prices.</p></a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p class="disclaimer"><strong>Not financial advice.</strong> Soko 101 is an education project. Nothing here is a recommendation to buy or sell anything — do your own research and trade manually through a CMA-licensed broker. Markets can and do lose money.</p>
+    <p class="provenance">Data: Nairobi Securities Exchange public feed (intraday figures delayed; end-of-day after close). Refreshed automatically every 15 minutes during market hours. History tracked since <span id="sinceDate">—</span>. <a href="https://github.com/pharisjohnson/soko101" target="_blank" rel="noopener">See the pipeline on GitHub ↗</a></p>
+    <p class="credit">Built by <a href="https://noonstudio.africa" target="_blank" rel="noopener">Noon Studio</a> · Nairobi</p>
+  </div>
+</footer>
+
+<!-- company drawer -->
+<div class="overlay" id="drawerOverlay" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-label="Company details">
+  <button class="drawer-close" id="drawerClose" aria-label="Close">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="companies.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
