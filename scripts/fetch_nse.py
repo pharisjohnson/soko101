@@ -142,8 +142,21 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     HIST.mkdir(parents=True, exist_ok=True)
 
+    # skip rewrite when nothing material changed (keeps git history quiet;
+    # fetched_utc only advances when the board/status/indices actually move)
+    latest_path = DATA / "latest.json"
+    changed = True
+    if latest_path.exists():
+        try:
+            old = json.loads(latest_path.read_text())
+            changed = (old.get("quotes") != quotes or old.get("as_of") != payload["as_of"]
+                       or old.get("indices") != indices)
+        except (ValueError, OSError):
+            changed = True
+
     day = now.astimezone(timezone(timedelta(hours=3))).strftime("%Y-%m-%d")
-    (DATA / "latest.json").write_text(json.dumps(payload, separators=(",", ":")))
+    if changed:
+        latest_path.write_text(json.dumps(payload, separators=(",", ":")))
     (HIST / f"{day}.json").write_text(
         json.dumps({"date": day, "quotes": quotes}, separators=(",", ":")))
 

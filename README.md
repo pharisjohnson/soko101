@@ -9,17 +9,21 @@ Live: https://pharisjohnson.github.io/soko101/
 ## How it works
 
 ```
-GitHub Actions (cron, every 15 min on trading days)
-   └── scripts/fetch_nse.py
-         ├── POST nsenairobi.nse.co.ke/nseticker/api/v1/ticker   (official exchange widget feed)
-         ├── GET  nse.co.ke homepage → NASI / NSE20 / NSE25 / totals
-         ├── dedupes ghost rows, sanitizes tickers
-         └── writes data/latest.json + data/history/<date>.json
-   └── commits → GitHub Pages redeploys → site fetches data/*.json same-origin
+Hermes cronjob (weekdays 09:00-15:45 + 17:05 EAT, no_agent watchdog)
+   └── scripts/cron_update.sh
+         └── scripts/fetch_nse.py
+               ├── POST nsenairobi.nse.co.ke/nseticker/api/v1/ticker   (official exchange widget feed)
+               ├── GET  nse.co.ke homepage → NASI / NSE20 / NSE25 / totals
+               ├── dedupes ghost rows, sanitizes tickers
+               └── writes data/latest.json + data/history/<date>.json (only when data moved)
+         └── git commit + push → GitHub Pages redeploys → site fetches data/*.json same-origin
 ```
 
 No backend, no keys, no cost. The browser never calls the NSE API directly
-(it is origin-locked to nse.co.ke), which is why the Actions runner does the fetch.
+(it is origin-locked to nse.co.ke), which is why the fetch runs server-side.
+A GitHub Actions workflow (`.github/workflows/update-data.yml`, kept on disk)
+can replace the local cron once the gh token has the `workflow` scope:
+`gh auth refresh -h github.com -s workflow`.
 
 ## Layout
 
@@ -28,7 +32,7 @@ No backend, no keys, no cost. The browser never calls the NSE API directly
 | `index.html` / `styles.css` / `app.js` | The site (vanilla JS, no build step) |
 | `companies.js` | Curated metadata: names, sectors, plain-English descriptions, links |
 | `scripts/fetch_nse.py` | The data pipeline (stdlib Python 3) |
-| `.github/workflows/update-data.yml` | The schedule |
+| `scripts/cron_update.sh` | Silent watchdog run by the Hermes cronjob (prints only on failure) |
 | `data/latest.json` | Newest snapshot (auto-updated) |
 | `data/history/` | One file per trading day — accumulates forever; powers volume-spike and trend signals |
 
