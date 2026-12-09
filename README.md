@@ -4,7 +4,8 @@ An education-first dashboard for the **Nairobi Securities Exchange (NSE)**, buil
 newbie investors: the whole board, plain-English signals, company profiles, and
 learning resources. **Not financial advice.**
 
-Live: https://pharisjohnson.github.io/soko101/
+Live (primary, Cloudflare Pages + live edge feed): https://soko101.pages.dev/
+Mirror (GitHub Pages, cron-refreshed snapshots): https://pharisjohnson.github.io/soko101/
 
 ## How it works
 

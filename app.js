@@ -48,17 +48,34 @@
   var LIQ_LABEL = { liquid: "Liquid", moderate: "Moderate", thin: "Thin", frozen: "Frozen", susp: "No data" };
 
   /* ---------- data loading ---------- */
-  function bust(u) { return u + "?cb=" + Date.now(); }
+  function bust(u) { return u + (u.indexOf("?") >= 0 ? "&" : "?") + "cb=" + Date.now(); }
+
+  // Cron-committed snapshots live in the public GitHub repo; raw serves them
+  // with CORS headers so history stays fresh no matter which host serves the page.
+  var RAW = "https://raw.githubusercontent.com/pharisjohnson/soko101/main/";
+
+  function fetchJson(u) {
+    return fetch(bust(u), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function setData(d) {
+    state.quotes = d.quotes || [];
+    state.indices = d.indices || null;
+    state.asOf = d.as_of || {};
+    state.live = !!d.live;
+  }
 
   function load() {
-    fetch(bust("data/latest.json"), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) {
-        state.quotes = d.quotes || [];
-        state.indices = d.indices || null;
-        state.asOf = d.as_of || {};
-        return loadHistory();
-      })
+    // Prefer the live edge proxy (Cloudflare Pages Function /api/board),
+    // then the cron-committed snapshot, then the same file from GitHub raw.
+    fetchJson("api/board")
+      .then(function (d) { if (!d.quotes || !d.quotes.length) throw new Error("empty"); return d; })
+      .catch(function () { return fetchJson("data/latest.json"); })
+      .catch(function () { return fetchJson(RAW + "data/latest.json"); })
+      .then(function (d) { setData(d); return loadHistory(); })
       .then(render)
       .catch(function (e) {
         document.getElementById("summaryText").innerHTML =
@@ -69,17 +86,16 @@
   }
 
   function loadHistory() {
-    return fetch(bust("data/history/index.json"), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : []; })
+    return fetchJson(RAW + "data/history/index.json")
+      .catch(function () { return fetchJson("data/history/index.json"); })
       .catch(function () { return []; })
       .then(function (dates) {
         state.histDates = dates || [];
         document.getElementById("sinceDate").textContent = state.histDates.length ? state.histDates[0] : "today";
-        var today = state.histDates.length ? state.histDates[state.histDates.length - 1] : null;
         var past = state.histDates.slice(0, -1).slice(-10);
         if (!past.length) return;
         return Promise.all(past.map(function (d) {
-          return fetch(bust("data/history/" + d + ".json"), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+          return fetchJson(RAW + "data/history/" + d + ".json").catch(function () { return null; });
         })).then(function (days) {
           var sums = {}, counts = {}, closes = {};
           days.forEach(function (day) {
@@ -114,7 +130,8 @@
     el.className = "stamp " + (st === "open" ? "open" : "closed");
     document.getElementById("statusText").textContent = st === "open" ? "Market open" : "Market closed";
     var t = (state.asOf.time || "").replace(/\s*GMT\+3/i, "").replace(/\s*([AP]M)\s*/i, " $1 ");
-    document.getElementById("asOf").textContent = "Exchange data as of " + (state.asOf.date || "?") + " " + t.trim() + " EAT · updated every 15 min on trading days";
+    var src = state.live ? "Live exchange feed (edge-cached ~5 min)" : "Exchange snapshot · refreshed every 15 min on trading days";
+    document.getElementById("asOf").textContent = "Data as of " + (state.asOf.date || "?") + " " + t.trim() + " EAT · " + src;
   }
 
   function renderTape() {
@@ -518,7 +535,7 @@
       if (q && q.price != null) lines.push("  " + pad(t2) + "HOLD (" + (q.chg_pct == null ? "+0" : sgn(q.chg_pct, 1).replace("%", "")) + ") @" + fmtP(q.price) + " KES");
       else lines.push("  " + pad(t2) + "no price data");
     });
-    lines.push("", "Full board & lessons: https://pharisjohnson.github.io/soko101/", "Trade manually on your broker. Not financial advice.");
+    lines.push("", "Full board & lessons: https://soko101.pages.dev/", "Trade manually on your broker. Not financial advice.");
     var text = lines.join("\n");
     navigator.clipboard.writeText(text).then(function () { toast("Brief copied — paste anywhere"); }, function () { toast("Copy failed — select manually"); console.log(text); });
   }
